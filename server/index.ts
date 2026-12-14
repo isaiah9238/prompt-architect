@@ -265,6 +265,14 @@ app.post("/api/expand", async (req: Request, res: Response) => {
   }
 });
 
+app.get("/", (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    service: "prompt-architect-server",
+    endpoints: ["/api/health", "/api/compile", "/api/validate", "/api/expand"],
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`prompt-architect API listening on http://localhost:${PORT}`);
 });

@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { validateEngineeredPrompt, type PromptValidationResult } from "./validator";
+import "./App.css";
 
 type TargetReceiver =
   | "coding-agent"
@@ -34,11 +35,52 @@ interface CompileErrorResponse {
   timestamp: string;
 }
 
+const RECEIVER_HELP: Record<TargetReceiver, string> = {
+  "coding-agent": "Autonomous IDE/CLI agent editing repo files and running checks.",
+  "api-json-extractor": "Deterministic backend call returning structured data only.",
+  "architecture-planner": "System designer producing specs, boundaries, and trade-offs.",
+  "chat-llm": "Interactive assistant explaining steps or reviewing decisions.",
+};
+
+const CONTRACT_HELP: Record<OutputContract, string> = {
+  "complete-files": "Outputs full, ready-to-save files with zero omitted blocks.",
+  "unified-diff": "Outputs git-compatible patch hunks for targeted edits.",
+  "strict-json": "Outputs raw valid JSON matching your schema, no prose.",
+  "adr-markdown": "Outputs a structured Architecture Decision Record in Markdown.",
+};
+
 function splitLines(raw: string): string[] {
   return raw
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
+}
+
+function FieldLabel({
+  htmlFor,
+  title,
+  tag,
+  tip,
+}: {
+  htmlFor: string;
+  title: string;
+  tag?: string;
+  tip: string;
+}) {
+  return (
+    <div className="mb-1.5 flex items-center justify-between gap-2">
+      <label htmlFor={htmlFor} className="pa-label !mb-0 flex items-center gap-1.5">
+        <span>{title}</span>
+        {tag && <span className="text-xs font-normal text-slate-400">({tag})</span>}
+      </label>
+      <span
+        title={tip}
+        className="cursor-help rounded border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 text-[11px] leading-none text-slate-400 hover:border-cyan-500/60 hover:text-cyan-300"
+      >
+        ?
+      </span>
+    </div>
+  );
 }
 
 export function App() {
@@ -176,18 +218,21 @@ export function App() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-6 text-slate-100">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Prompt Architect</h1>
+    <main className="pa-shell space-y-4">
+      <header className="space-y-0.5">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-100">Prompt Architect</h1>
         <p className="text-sm text-slate-400">
-          Turn rough requests into structured, verification-gated specifications[cite: 1, 2].
+          Turn rough requests into structured, verification-gated specifications.
         </p>
       </header>
 
-      <section className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
-        <label htmlFor="raw-idea" className="block text-sm font-medium">
-          Quick Idea Expansion (via /api/expand)
-        </label>
+      <section className="pa-panel">
+        <FieldLabel
+          htmlFor="raw-idea"
+          title="Quick Idea Expansion"
+          tag="optional · /api/expand"
+          tip="Type a plain-English goal and click Expand Spec to auto-populate all fields via Gemini."
+        />
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             id="raw-idea"
@@ -195,13 +240,13 @@ export function App() {
             value={rawIdea}
             onChange={(e) => setRawIdea(e.target.value)}
             placeholder="e.g., Add a CSV parser with strict error handling and unit tests"
-            className="flex-1 rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+            className="pa-input flex-1"
           />
           <button
             type="button"
             onClick={handleExpandIdea}
             disabled={isExpanding}
-            className="rounded bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+            className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
           >
             {isExpanding ? "Expanding..." : "Expand Spec"}
           </button>
@@ -209,7 +254,7 @@ export function App() {
       </section>
 
       {errors.length > 0 && (
-        <div className="rounded-lg border border-red-700 bg-red-950/60 p-4 text-sm text-red-200">
+        <div className="rounded-lg border border-red-700 bg-red-950/60 p-3 text-sm text-red-200">
           <p className="font-semibold">Validation / Request Errors:</p>
           <ul className="mt-1 list-disc pl-5">
             {errors.map((err) => (
@@ -219,35 +264,38 @@ export function App() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <form
-          onSubmit={handleCompile}
-          className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-4"
-        >
+      <div className="grid gap-4 lg:grid-cols-2">
+        <form onSubmit={handleCompile} className="pa-panel space-y-3">
           <div>
-            <label htmlFor="objective" className="block text-sm font-medium">
-              Objective (required, min 10 chars)
-            </label>
-            <textarea
+            <FieldLabel
+              htmlFor="objective"
+              title="Objective"
+              tag="required"
+              tip="Populates <task>. State the exact deliverable, inputs, and behavior (min 10 chars)."
+            />
+            <input
               id="objective"
-              rows={3}
+              type="text"
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
-              placeholder="Describe the exact engineering outcome required..."
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2.5 text-sm"
+              placeholder="Build a typed Express middleware that validates JWT bearer tokens..."
+              className="pa-input"
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="target-receiver" className="block text-sm font-medium">
-                Target Receiver
-              </label>
+              <FieldLabel
+                htmlFor="target-receiver"
+                title="Target Receiver"
+                tip={RECEIVER_HELP[targetReceiver]}
+              />
               <select
                 id="target-receiver"
                 value={targetReceiver}
                 onChange={(e) => setTargetReceiver(e.target.value as TargetReceiver)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"
+                title={RECEIVER_HELP[targetReceiver]}
+                className="pa-select"
               >
                 <option value="coding-agent">coding-agent</option>
                 <option value="api-json-extractor">api-json-extractor</option>
@@ -257,14 +305,17 @@ export function App() {
             </div>
 
             <div>
-              <label htmlFor="output-contract" className="block text-sm font-medium">
-                Output Contract
-              </label>
+              <FieldLabel
+                htmlFor="output-contract"
+                title="Output Contract"
+                tip={CONTRACT_HELP[outputContract]}
+              />
               <select
                 id="output-contract"
                 value={outputContract}
                 onChange={(e) => setOutputContract(e.target.value as OutputContract)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"
+                title={CONTRACT_HELP[outputContract]}
+                className="pa-select"
               >
                 <option value="complete-files">complete-files</option>
                 <option value="unified-diff">unified-diff</option>
@@ -275,74 +326,97 @@ export function App() {
           </div>
 
           <div>
-            <label htmlFor="tech-stack" className="block text-sm font-medium">
-              Tech Stack (comma-separated, required)
-            </label>
+            <FieldLabel
+              htmlFor="tech-stack"
+              title="Tech Stack"
+              tag="required · comma-separated"
+              tip="Languages, frameworks, and libraries used to lock APIs and imports in <context>."
+            />
             <input
               id="tech-stack"
               type="text"
               value={techStackText}
               onChange={(e) => setTechStackText(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"
+              className="pa-input"
             />
           </div>
 
           <div>
-            <label htmlFor="constraints" className="block text-sm font-medium">
-              Extra Constraints (one per line)
-            </label>
+            <FieldLabel
+              htmlFor="constraints"
+              title="Extra Constraints"
+              tag="optional · one per line"
+              tip="Hard guardrails appended to <constraints> alongside default anti-stub rules."
+            />
             <textarea
               id="constraints"
-              rows={2}
+              rows={1}
               value={constraintsText}
               onChange={(e) => setConstraintsText(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"
+              placeholder="Do not add third-party dependencies"
+              className="pa-textarea"
             />
           </div>
 
           <div>
-            <label htmlFor="context-artifacts" className="block text-sm font-medium">
-              Context Artifacts / Types / Paths (one per line)
-            </label>
+            <FieldLabel
+              htmlFor="context-artifacts"
+              title="Context Artifacts / Types / Paths"
+              tag="optional · one per line"
+              tip="Existing file paths, interfaces, or schemas the receiver must match without inventing names."
+            />
             <textarea
               id="context-artifacts"
-              rows={2}
+              rows={1}
               value={contextArtifactsText}
               onChange={(e) => setContextArtifactsText(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"
+              placeholder="src/validator.ts (exports validateEngineeredPrompt)"
+              className="pa-textarea"
             />
           </div>
 
           <div>
-            <label htmlFor="verification-gates" className="block text-sm font-medium">
-              Verification Gates (one per line)
-            </label>
+            <FieldLabel
+              htmlFor="verification-gates"
+              title="Verification Gates"
+              tag="optional · one per line"
+              tip="Self-check assertions the model must verify inside <verification> before finishing."
+            />
             <textarea
               id="verification-gates"
-              rows={2}
+              rows={1}
               value={verificationGatesText}
               onChange={(e) => setVerificationGatesText(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"
+              placeholder="All functions have explicit return types and pass tsc --noEmit"
+              className="pa-textarea"
             />
           </div>
 
           <button
             type="submit"
             disabled={isCompiling}
-            className="w-full rounded bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+            className="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
           >
             {isCompiling ? "Compiling..." : "Compile Prompt"}
           </button>
         </form>
 
-        <section className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+        <section className="pa-panel flex flex-col space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">Synthesized Prompt Artifact</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-100">Synthesized Prompt Artifact</h2>
+              <span
+                title="Editable XML output—manual edits re-run structural validation live."
+                className="cursor-help rounded border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 text-[11px] leading-none text-slate-400 hover:border-cyan-500/60 hover:text-cyan-300"
+              >
+                ?
+              </span>
+            </div>
             <button
               type="button"
               onClick={handleCopy}
               disabled={!synthesizedPrompt}
-              className="rounded border border-slate-700 px-3 py-1 text-xs hover:bg-slate-800 disabled:opacity-40"
+              className="rounded-lg border border-slate-700 px-3 py-1 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
             >
               {copied ? "Copied" : "Copy"}
             </button>
@@ -353,11 +427,11 @@ export function App() {
             value={synthesizedPrompt}
             onChange={(e) => handleManualPromptChange(e.target.value)}
             placeholder="Compiled <role>, <context>, <task>, <constraints>, <output_format>, and <verification> blocks will appear here..."
-            className="w-full rounded border border-slate-700 bg-slate-950 p-3 font-mono text-xs leading-relaxed"
+            className="pa-textarea pa-code-output flex-1"
           />
 
           {validation && (
-            <div className="space-y-2 rounded border border-slate-800 bg-slate-950 p-3 text-xs">
+            <div className="space-y-1.5 rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs">
               <div className="font-semibold">
                 Structural Status:{" "}
                 <span className={validation.valid ? "text-emerald-400" : "text-amber-400"}>
