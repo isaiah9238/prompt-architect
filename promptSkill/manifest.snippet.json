@@ -1,0 +1,33 @@
+{
+  "skillName": "observer",
+  "title": "Observer: Silent Guardian-Angel Context & Interaction Auditor",
+  "version": "1.0.0",
+  "category": "observation",
+  "securityClearance": "user-scoped",
+  "isExecutable": true,
+  "runtime": "in_process",
+  "path": "skills/observer/SKILL.md",
+  "guidelinesPath": "skills/observer/guidelines.md",
+  "triggers": [
+    "Observer",
+    "ask the observer",
+    "reading of a situation"
+  ],
+  "tags": [
+    "observer",
+    "situational-awareness",
+    "interaction-audit",
+    "evidence-first",
+    "silence-default"
+  ],
+  "priority": 2,
+  "thermodynamicFootprint": "low",
+  "requiresHumanReview": false,
+  "verificationGates": [
+    "silence_by_default",
+    "outbound_invisibility",
+    "single_user_loyalty",
+    "observation_interpretation_split",
+    "missing_evidence_disclosure"
+  ]
+}

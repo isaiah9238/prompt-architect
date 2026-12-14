@@ -1,0 +1,79 @@
+{
+  "id": "prompt-engineer",
+  "name": "prompt-engineer",
+  "title": "Prompt Architect: Coding, System Architecture & Agent Specification Engine",
+  "description": "Designs, audits, refactors, and validates high-precision prompts for code generation, software architecture, multi-agent orchestration, and structured schema extraction. Converts ambiguous requests into deterministic, constraint-bounded specifications with explicit failure-mode guards and verification gates.",
+  "category": "engineering",
+  "version": "1.0.0",
+  "tags": [
+    "prompt-engineering",
+    "code-generation",
+    "system-architecture",
+    "agent-prompts",
+    "schema-design",
+    "verification-pipeline"
+  ],
+  "status": "published",
+  "isPublic": true,
+  "authorId": "system-architect",
+  "authorEmail": "isaiahmsmith@aihomev2.com",
+  "securityClearance": "public",
+  "isExecutable": true,
+  "runtime": "in_process",
+  "sourceReferences": [
+    "https://agent-engine.internal/specs/skill-v1"
+  ],
+  "parametersSchema": {
+    "type": "object",
+    "properties": {
+      "objective": {
+        "type": "string",
+        "description": "Concrete engineering goal the target prompt must accomplish."
+      },
+      "targetReceiver": {
+        "type": "string",
+        "description": "Receiving system (coding-agent, api-json-extractor, architecture-planner, chat-llm)."
+      },
+      "techStack": {
+        "type": "array",
+        "description": "Languages, frameworks, runtime versions, and allowed libraries."
+      },
+      "outputContract": {
+        "type": "string",
+        "description": "Required deliverable format (unified-diff, complete-files, strict-json, adr-markdown)."
+      },
+      "constraints": {
+        "type": "array",
+        "description": "Explicit negative rules, file boundaries, or forbidden patterns."
+      },
+      "contextArtifacts": {
+        "type": "array",
+        "description": "Interfaces, directory trees, schemas, or existing signatures to embed."
+      },
+      "verificationGates": {
+        "type": "array",
+        "description": "Post-generation assertions the target model must verify before responding."
+      }
+    },
+    "required": [
+      "objective",
+      "targetReceiver",
+      "techStack",
+      "outputContract"
+    ]
+  },
+  "bundleStoragePath": "gs://gen-lang-client-0573899362.firebasestorage.app/skills/prompt-engineer/",
+  "bundleFiles": {
+    "guidelinesMd": "gs://gen-lang-client-0573899362.firebasestorage.app/skills/prompt-engineer/guidelines.md",
+    "runtimeScript": "gs://gen-lang-client-0573899362.firebasestorage.app/skills/prompt-engineer/script.js",
+    "runtimeFilename": "script.js"
+  },
+  "summaryJson": "{\"schemaVersion\":\"2026.1\",\"skillId\":\"prompt-engineer\",\"name\":\"prompt-engineer\",\"title\":\"Prompt Architect: Coding, System Architecture & Agent Specification Engine\",\"description\":\"Designs, audits, refactors, and validates high-precision prompts for code generation, software architecture, multi-agent orchestration, and structured schema extraction. Converts ambiguous requests into deterministic, constraint-bounded specifications with explicit failure-mode guards and verification gates.\",\"category\":\"engineering\",\"version\":\"1.0.0\",\"runtime\":\"in_process\",\"isExecutable\":true,\"securityClearance\":\"public\",\"triggerPreconditions\":[\"User requests a prompt for coding or software architecture\",\"Designing system prompts or tool schemas for multi-agent pipelines\",\"Refactoring brittle prompts that cause hallucinations, truncation, or schema drift\",\"Auditing prompt quality and verification gates\"],\"routingKeywords\":[\"prompt-engineer\",\"prompt-architect\",\"system-prompt\",\"coding-prompt\",\"architecture-prompt\",\"prompt-audit\",\"schema-prompt\"],\"parametersSchema\":{\"type\":\"object\",\"properties\":{\"objective\":{\"type\":\"string\",\"description\":\"Concrete engineering goal the target prompt must accomplish.\"},\"targetReceiver\":{\"type\":\"string\",\"description\":\"Receiving system (coding-agent, api-json-extractor, architecture-planner, chat-llm).\"},\"techStack\":{\"type\":\"array\",\"description\":\"Languages, frameworks, runtime versions, and allowed libraries.\"},\"outputContract\":{\"type\":\"string\",\"description\":\"Required deliverable format (unified-diff, complete-files, strict-json, adr-markdown).\"},\"constraints\":{\"type\":\"array\",\"description\":\"Explicit negative rules, file boundaries, or forbidden patterns.\"},\"contextArtifacts\":{\"type\":\"array\",\"description\":\"Interfaces, directory trees, schemas, or existing signatures to embed.\"},\"verificationGates\":{\"type\":\"array\",\"description\":\"Post-generation assertions the target model must verify before responding.\"}},\"required\":[\"objective\",\"targetReceiver\",\"techStack\",\"outputContract\"]},\"dependencies\":{\"npm\":[\"js-yaml\",\"@types/node\"],\"oauthScopes\":[\"https://www.googleapis.com/auth/drive.file\"]},\"evaluationRubric\":{\"priority\":2,\"thermodynamicFootprint\":\"low\",\"requiresHumanReview\":false,\"verificationLevel\":\"strict\"},\"bestSuitedFor\":[\"Generating deterministic coding and refactoring prompts\",\"Authoring multi-agent system prompts and JSON contracts\",\"Hardening prompts against hallucinated imports and truncated code\"],\"unsuitedFor\":[\"Direct code execution when no prompt artifact is requested\",\"Simple one-off conversational questions\"]}",
+  "parameters": "[{\"name\":\"objective\",\"type\":\"string\",\"required\":true,\"description\":\"Concrete engineering goal the target prompt must accomplish.\"},{\"name\":\"targetReceiver\",\"type\":\"string\",\"required\":true,\"description\":\"Receiving system (coding-agent, api-json-extractor, architecture-planner, chat-llm).\"},{\"name\":\"techStack\",\"type\":\"array\",\"required\":true,\"description\":\"Languages, frameworks, runtime versions, and allowed libraries.\"},{\"name\":\"outputContract\",\"type\":\"string\",\"required\":true,\"description\":\"Required deliverable format (unified-diff, complete-files, strict-json, adr-markdown).\"},{\"name\":\"constraints\",\"type\":\"array\",\"required\":false,\"description\":\"Explicit negative rules, file boundaries, or forbidden patterns.\"},{\"name\":\"contextArtifacts\",\"type\":\"array\",\"required\":false,\"description\":\"Interfaces, directory trees, schemas, or existing signatures to embed.\"},{\"name\":\"verificationGates\",\"type\":\"array\",\"required\":false,\"description\":\"Post-generation assertions the target model must verify before responding.\"}]",
+  "examples": "[{\"title\":\"Multi-File TypeScript + Three.js Feature Prompt\",\"prompt\":\"Write a prompt I can give a coding agent to add GPU resource disposal and STL normal verification to my Three.js mesh exporter without breaking existing exports.\",\"scenario\":\"Developer needs a zero-regression code generation prompt for an existing WebGL/Three.js module.\",\"invocations\":\"prompt_engineer({ objective: 'Add GPU resource disposal and STL normal verification', targetReceiver: 'coding-agent', techStack: ['TypeScript 5', 'Three.js'], outputContract: 'complete-files' })\",\"expectedOutcome\":\"Produces a delimited prompt specifying <context>, <task>, <constraints>, <output_format>, and <verification> blocks.\"},{\"title\":\"Strict JSON Schema Extraction Prompt for Agent Routing\",\"prompt\":\"Create a system prompt that parses raw architectural notes into a strict JSON task graph for my multi-agent pipeline.\",\"scenario\":\"Pipeline step requires zero conversational prose and deterministic dependency edges.\",\"invocations\":\"prompt_engineer({ objective: 'Parse architectural notes into a directed acyclic task graph JSON', targetReceiver: 'api-json-extractor', techStack: ['TypeScript', 'JSON Schema'], outputContract: 'strict-json' })\",\"expectedOutcome\":\"Produces a system prompt enforcing raw JSON-only output, explicit node/edge interface definitions, and an error JSON fallback.\"}]",
+  "references": "[{\"title\":\"Agent Skills Architecture Specification\",\"type\":\"spec\",\"description\":\"Official standard for agent skill registry.\"}]",
+  "dependencies": "[\"js-yaml\", \"@types/node\"]",
+  "codeFiles": "{\"validator.ts\":{\"filename\":\"validator.ts\",\"language\":\"typescript\",\"description\":\"Runtime structural validator for engineered prompt artifacts.\",\"content\":\"export function validateEngineeredPrompt(promptText: string): { valid: boolean; issues: string[]; warnings: string[] } {\\n  const issues: string[] = [];\\n  const warnings: string[] = [];\\n  if (!promptText || promptText.trim().length < 80) {\\n    issues.push('Engineered prompt is too short to contain complete context, constraints, and output format.');\\n  }\\n  for (const block of ['<task>', '<constraints>', '<output_format>']) {\\n    if (!promptText.includes(block)) {\\n      issues.push('Missing required structural delimiter block: ' + block);\\n    }\\n  }\\n  if (!promptText.includes('<verification>')) {\\n    warnings.push('Prompt lacks a <verification> gate.');\\n  }\\n  return { valid: issues.length === 0, issues, warnings };\\n}\"}}",
+  "createdAt": "2026-12-11T09:45:00.000Z",
+  "updatedAt": "2026-12-11T09:45:00.000Z"
+}
