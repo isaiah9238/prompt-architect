@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { validateEngineeredPrompt, type PromptValidationResult } from "./validator";
+import { ArtifactUsagePanel } from "./components/ArtifactUsagePanel";
 import "./App.css";
 
 type TargetReceiver =
@@ -112,7 +113,10 @@ export function App() {
     try {
       const response = await fetch("/api/expand", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${import.meta.env.VITE_AUTH_BEARER_TOKEN}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_AUTH_BEARER_TOKEN}`,
+        },
         body: JSON.stringify({ rawIdea: rawIdea.trim() }),
       });
 
@@ -186,7 +190,10 @@ export function App() {
     try {
       const response = await fetch("/api/compile", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${import.meta.env.VITE_AUTH_BEARER_TOKEN}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_AUTH_BEARER_TOKEN}`,
+        },
         body: JSON.stringify(payload),
       });
 
@@ -458,6 +465,12 @@ export function App() {
           )}
         </section>
       </div>
+
+      {synthesizedPrompt && (
+        <section className="pa-panel">
+          <ArtifactUsagePanel compiledPrompt={synthesizedPrompt} />
+        </section>
+      )}
     </main>
   );
 }
