@@ -267,6 +267,50 @@ app.post("/api/expand", async (req: Request, res: Response) => {
   }
 });
 
+app.post("/api/execute", async (req: Request, res: Response) => {
+  try {
+    const { compiledPrompt, inputPayload, outputContract } = req.body as {
+      compiledPrompt?: string;
+      inputPayload?: string;
+      outputContract?: string;
+    };
+
+    if (!compiledPrompt || !compiledPrompt.trim()) {
+      res.status(400).json({ error: "compiledPrompt is required." });
+      return;
+    }
+
+    const ai = getGenAIClient();
+    const userContent =
+      inputPayload && inputPayload.trim().length > 0
+        ? inputPayload.trim()
+        : "Execute the instructions in your system prompt now.";
+
+    const response = await ai.models.generateContent({
+      model: process.env.GEMINI_EXEC_MODEL || DEFAULT_MODEL,
+      contents: userContent,
+      config: {
+        systemInstruction: compiledPrompt,
+        ...(outputContract === "strict-json"
+          ? { responseMimeType: "application/json" }
+          : {}),
+      },
+    });
+
+    const outputText = response.text ?? "";
+    res.json({
+      success: true,
+      outputText,
+      executedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to execute prompt artifact.",
+    });
+  }
+});  
+
 app.listen(PORT, () => {
   console.log(`prompt-architect API listening on http://localhost:${PORT}`);
 });

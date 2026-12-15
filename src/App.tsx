@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { validateEngineeredPrompt, type PromptValidationResult } from "./validator";
 import { ArtifactUsagePanel } from "./components/ArtifactUsagePanel";
 import "./App.css";
+import { ArtifactExecutePanel } from "./components/ArtifactExecutePanel";
 
 type TargetReceiver =
   | "coding-agent"
@@ -467,8 +468,12 @@ export function App() {
       </div>
 
       {synthesizedPrompt && (
-        <section className="pa-panel">
+        <section className="pa-panel space-y-6">
           <ArtifactUsagePanel compiledPrompt={synthesizedPrompt} />
+          <ArtifactExecutePanel
+            compiledPrompt={synthesizedPrompt}
+            outputContract={outputContract}
+          />
         </section>
       )}
     </main>
