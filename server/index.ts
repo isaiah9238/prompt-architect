@@ -3,13 +3,23 @@ import cors from "cors";
 import express, { type Request, type Response } from "express";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { validateEngineeredPrompt, type PromptValidationResult } from "../src/validator.ts";
+import { bearerAuthMiddleware } from "./authMiddleware.ts";
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3001);
 const DEFAULT_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
 
+app.get("/api/health", (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    service: "prompt-architect-server",
+    hasApiKey: Boolean(process.env.GEMINI_API_KEY),
+  });
+});
+
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
+app.use("/api", bearerAuthMiddleware);
 
 export type TargetReceiver =
   | "coding-agent"
@@ -199,14 +209,6 @@ const expandResponseSchema: Schema = {
   required: ["objective", "targetReceiver", "techStack", "outputContract"],
 };
 
-app.get("/api/health", (_req: Request, res: Response) => {
-  res.json({
-    ok: true,
-    service: "prompt-architect-server",
-    hasApiKey: Boolean(process.env.GEMINI_API_KEY),
-  });
-});
-
 app.post("/api/compile", (req: Request, res: Response) => {
   const result = compilePromptSpec(req.body);
   if (!result.success) {
@@ -263,14 +265,6 @@ app.post("/api/expand", async (req: Request, res: Response) => {
     const message = error instanceof Error ? error.message : "Failed to expand prompt spec.";
     res.status(500).json({ error: message });
   }
-});
-
-app.get("/", (_req: Request, res: Response) => {
-  res.json({
-    ok: true,
-    service: "prompt-architect-server",
-    endpoints: ["/api/health", "/api/compile", "/api/validate", "/api/expand"],
-  });
 });
 
 app.listen(PORT, () => {

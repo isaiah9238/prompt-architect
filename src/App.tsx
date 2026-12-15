@@ -112,7 +112,7 @@ export function App() {
     try {
       const response = await fetch("/api/expand", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${import.meta.env.VITE_AUTH_BEARER_TOKEN}` },
         body: JSON.stringify({ rawIdea: rawIdea.trim() }),
       });
 
@@ -186,7 +186,7 @@ export function App() {
     try {
       const response = await fetch("/api/compile", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${import.meta.env.VITE_AUTH_BEARER_TOKEN}` },
         body: JSON.stringify(payload),
       });
 
